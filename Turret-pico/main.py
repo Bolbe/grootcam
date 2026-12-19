@@ -36,15 +36,15 @@ def blinkled(timer):
 def wifi_connect():
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
-    wlan.connect(conf.wifi['ssid'], conf.wifi['passwd'])
     credential_index = 0
     while wlan.isconnected() == False:
         ssid = conf.wifi[credential_index]['ssid']
         passwd = conf.wifi[credential_index]['passwd']
         print(f"Trying to connect {ssid}")
+        wlan.connect(ssid, passwd)
         time.sleep(1)
         led.toggle()
-        credential_index = (credential_index+1) % conf.wifi.length # +1, reset if overflow
+        credential_index = (credential_index+1) % len(conf.wifi) # +1, reset if overflow
     ip = wlan.ifconfig()[0]
     print(f'Connected on {ip}')
     time.sleep(2)
@@ -73,10 +73,10 @@ while True:
         groot_is_bored()
         current_angle = 0
         
-    # Request angle
-    print(f"Requesting angle with myangle={current_angle}")
+    # Monitor angle change
+    print(f"Monitoring angle change with myangle={current_angle}")
     ts = time.time()
-    r = urequests.get(f"{conf.url}/angle.php?myangle={current_angle}")
+    r = urequests.get(f"{conf.url}/monitor.php?myangle={current_angle}")
     elapsed = time.time()-ts
     print(f"Response time: {elapsed}")
     print(r.text)

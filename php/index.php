@@ -8,7 +8,7 @@
 <body style='color:#AAA;'>
 <table><tr><td><img src="grootcam.png"></td><td><h2 style='color:white;'>Grootcam Control</h2>
 <?php
-    include 'dbconnect.php';
+    require_once __DIR__ . '/dbconnect.php';
     if (isset($_POST['angle']) && is_numeric($_POST['angle'])) {
         $angle = intval($_POST['angle']);
         if ($angle>=-90 && $angle<=90) {
@@ -24,13 +24,14 @@
     $poll_date = new Datetime($read_date);
     $now = new DateTime();
     $elasped = $now->getTimestamp()-$poll_date->getTimestamp();
+    // if the last poll was more than 55 seconds ago, consider the turret OFF.
     if ($elasped>55) {
         echo "<p style='color:red;'>Turret OFF</p>";
     }
     else {
         echo "<p style='color:green;'>Turret ON</p>";
     }
-    include 'dbdisconnect.php';
+    mysqli_close($db);
 ?>
 </td></tr></table>
 Current angle: <?php echo $angle; ?><br>
