@@ -72,7 +72,7 @@ mysqli_close($db);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Grootcam Control</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style3.css">
     <link rel="shortcut icon" href="grootcam.ico">
 </head>
 <body>
@@ -101,30 +101,15 @@ mysqli_close($db);
         <form action="index.php" method="post" id="angle-form">
             <div class="angle-heading">
                 <div>
-                    <span class="status-label">Camera angle</span>
+                    <span class="status-label">Turret angle</span>
                     <output id="angle-output" for="angle-slider"><?= $angle ?>&deg;</output>
                 </div>
-                <label class="number-field">
-                    <span class="visually-hidden">Angle in degrees</span>
-                    <input
-                        type="number"
-                        id="angle-input"
-                        name="angle"
-                        min="-90"
-                        max="90"
-                        step="1"
-                        value="<?= $angle ?>"
-                        inputmode="numeric"
-                        required
-                    >
-                    <span>°</span>
-                </label>
             </div>
-
-            <label class="visually-hidden" for="angle-slider">Camera angle from -90 to 90 degrees</label>
+            <label class="visually-hidden" for="angle-slider">Turret angle from -90 to 90 degrees</label>
             <input
                 type="range"
                 id="angle-slider"
+                name="angle"
                 min="-90"
                 max="90"
                 step="1"
@@ -148,16 +133,15 @@ mysqli_close($db);
         (() => {
             const form = document.getElementById('angle-form');
             const slider = document.getElementById('angle-slider');
-            const input = document.getElementById('angle-input');
             const output = document.getElementById('angle-output');
             const message = document.getElementById('update-message');
             const status = document.getElementById('turret-status');
             const lastPoll = document.getElementById('last-poll');
+            let sliderTimer;
 
             const setAngle = (value) => {
                 const angle = Math.max(-90, Math.min(90, Number.parseInt(value, 10) || 0));
                 slider.value = angle;
-                input.value = angle;
                 output.textContent = `${angle}°`;
             };
 
@@ -197,17 +181,12 @@ mysqli_close($db);
 
             slider.addEventListener('input', () => {
                 setAngle(slider.value);
-                submitAngle();
+                clearTimeout(sliderTimer);
+                sliderTimer = setTimeout(submitAngle, 500);
             });
-            input.addEventListener('input', () => {
-                const typedAngle = Number(input.value);
-                if (Number.isInteger(typedAngle) && typedAngle >= -90 && typedAngle <= 90) {
-                    setAngle(typedAngle);
-                }
-            });
-            input.addEventListener('change', submitAngle);
             form.addEventListener('submit', (event) => {
                 event.preventDefault();
+                clearTimeout(sliderTimer);
                 submitAngle();
             });
         })();

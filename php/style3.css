@@ -19,7 +19,7 @@ body {
     min-height: 100vh;
     margin: 0;
     display: grid;
-    place-items: center;
+    place-items: start center;
     padding: 1.25rem;
     background:
         radial-gradient(circle at top, #29241a 0, transparent 42rem),
@@ -118,25 +118,6 @@ output {
     font-size: clamp(2.5rem, 12vw, 4rem);
     font-weight: 750;
     letter-spacing: -0.06em;
-}
-
-.number-field {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--muted);
-    font-size: 1.25rem;
-}
-
-.number-field input {
-    width: 4.5rem;
-    padding: 0.55rem 0.35rem;
-    border: 1px solid var(--card-border);
-    border-radius: 0.6rem;
-    background: #111318;
-    color: var(--text);
-    font: inherit;
-    text-align: right;
 }
 
 input:focus-visible {
