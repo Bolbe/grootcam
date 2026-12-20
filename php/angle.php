@@ -16,7 +16,7 @@ $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $requestedAngle = filter_input(
         INPUT_POST,
-        'angle',
+        'value',
         FILTER_VALIDATE_INT,
         ['options' => ['min_range' => -90, 'max_range' => 90]]
     );

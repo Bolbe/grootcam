@@ -5,7 +5,7 @@
 Grootcam is split into two independently deployed components:
 
 - `php/` is the Apache/PHP web application backed by MySQL database `grootcam`.
-  `index.html` is the browser control page. It calls `api.php`, which reads the
+  `index.html` is the browser control page. It calls `angle.php`, which reads the
   current row and accepts a validated angle from `-90` through `90` degrees.
   `monitor.php` is the
   Raspberry Pi Pico endpoint: it records the latest poll, then long-polls the
@@ -30,7 +30,7 @@ checker on every PHP entry point:
 
 ```sh
 php -l php/dbconnect.php
-php -l php/api.php
+php -l php/angle.php
 php -l php/monitor.php
 ```
 
