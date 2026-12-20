@@ -49,7 +49,11 @@ $result = mysqli_query(
 $row = mysqli_fetch_assoc($result);
 $angle = (int) $row['grootcam_angle'];
 $readDate = $row['grootcam_read_date'];
-$pollDate = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $readDate);
+$pollDate = DateTimeImmutable::createFromFormat(
+    'Y-m-d H:i:s',
+    $readDate,
+    new DateTimeZone('Europe/Brussels')
+);
 $elapsed = $pollDate === false ? PHP_INT_MAX : time() - $pollDate->getTimestamp();
 
 echo json_encode([
