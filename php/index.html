@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Grootcam Control</title>
+    <link rel="stylesheet" href="style3.css">
+    <link rel="shortcut icon" href="grootcam.ico">
+</head>
+<body>
+    <main class="control-card">
+        <header class="page-header">
+            <img src="grootcam.png" alt="Grootcam">
+            <div>
+                <p class="eyebrow">Remote turret control</p>
+                <h1>Grootcam</h1>
+            </div>
+        </header>
+
+        <section class="status-panel" aria-live="polite">
+            <div>
+                <span class="status-label">Turret status</span>
+                <strong id="turret-status" class="status">Loading…</strong>
+            </div>
+            <div class="last-poll">
+                <span class="status-label">Last poll</span>
+                <time id="last-poll">Loading…</time>
+            </div>
+        </section>
+
+        <form action="api.php" method="post" id="angle-form">
+            <div class="angle-heading">
+                <div>
+                    <span class="status-label">Turret angle</span>
+                    <output id="angle-output" for="angle-slider">0°</output>
+                </div>
+            </div>
+            <label class="visually-hidden" for="angle-slider">Turret angle from -90 to 90 degrees</label>
+            <input
+                type="range"
+                id="angle-slider"
+                name="angle"
+                min="-90"
+                max="90"
+                step="1"
+                value="0"
+            >
+            <div class="range-labels" aria-hidden="true">
+                <span>-90°</span>
+                <span>0°</span>
+                <span>90°</span>
+            </div>
+
+            <div class="form-footer">
+                <p id="update-message" class="update-message" role="status"></p>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        (() => {
+            const form = document.getElementById('angle-form');
+            const slider = document.getElementById('angle-slider');
+            const output = document.getElementById('angle-output');
+            const message = document.getElementById('update-message');
+            const status = document.getElementById('turret-status');
+            const lastPoll = document.getElementById('last-poll');
+            let sliderTimer;
+
+            const setAngle = (value) => {
+                const angle = Math.max(-90, Math.min(90, Number.parseInt(value, 10) || 0));
+                slider.value = angle;
+                output.textContent = `${angle}°`;
+            };
+
+            const showMessage = (text, type = '') => {
+                message.textContent = text;
+                message.className = `update-message ${type}`;
+            };
+
+            const updateState = (data) => {
+                setAngle(data.angle);
+                status.textContent = data.online ? 'Online' : 'Offline';
+                status.className = `status ${data.online ? 'online' : 'offline'}`;
+                lastPoll.textContent = data.readDate;
+                if (data.message) {
+                    showMessage(data.message, 'success');
+                }
+            };
+
+            const requestState = async (options = {}) => {
+                const response = await fetch(form.action, {
+                    headers: { 'Accept': 'application/json' },
+                    ...options
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'The angle could not be updated.');
+                }
+
+                return data;
+            };
+
+            const loadState = async () => {
+                try {
+                    updateState(await requestState());
+                } catch (error) {
+                    showMessage(error.message, 'error');
+                }
+            };
+
+            const submitAngle = async () => {
+                if (!form.reportValidity()) {
+                    return;
+                }
+
+                showMessage('Updating angle…');
+
+                try {
+                    updateState(await requestState({
+                        method: 'POST',
+                        body: new FormData(form)
+                    }));
+                } catch (error) {
+                    showMessage(error.message, 'error');
+                }
+            };
+
+            slider.addEventListener('input', () => {
+                setAngle(slider.value);
+                clearTimeout(sliderTimer);
+                sliderTimer = setTimeout(submitAngle, 500);
+            });
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                clearTimeout(sliderTimer);
+                submitAngle();
+            });
+
+            loadState();
+        })();
+    </script>
+</body>
+</html>
