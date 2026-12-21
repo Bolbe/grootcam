@@ -40,13 +40,17 @@ def wifi_connect():
     while wlan.isconnected() == False:
         ssid = conf.wifi[credential_index]['ssid']
         passwd = conf.wifi[credential_index]['passwd']
-        print(f"Trying to connect {ssid}")
+        print(f"Trying to connect to {ssid}")
         wlan.connect(ssid, passwd)
-        time.sleep(1)
-        led.toggle()
+        for count in range(0,10):
+            print(f"Waiting for connection {count}...")
+            time.sleep(1)
+            led.toggle()
+            if wlan.isconnected():
+               break
         credential_index = (credential_index+1) % len(conf.wifi) # +1, reset if overflow
     ip = wlan.ifconfig()[0]
-    print(f'Connected on {ip}')
+    print(f'Connected to {ip}')
     time.sleep(2)
     led.on()
     
@@ -87,3 +91,4 @@ while True:
         blinkled(None)
         set_servo_angle(current_angle)
         
+
